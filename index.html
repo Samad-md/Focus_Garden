@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#0b1220">
+  <meta name="description" content="Focus Garden - grow a virtual garden by completing focus sessions.">
+  <title>Focus Garden 🌱</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="orb orb-a"></div><div class="orb orb-b"></div>
+  <div class="app">
+    <header class="topbar">
+      <div class="brand">
+        <div class="logo">🌿</div>
+        <div><div class="eyebrow">Productivity Garden</div><h1>Focus Garden</h1></div>
+      </div>
+      <div class="top-actions">
+        <button id="soundToggle" class="icon-btn" title="Ambient sound">🔊</button>
+        <button id="themeToggle" class="icon-btn" title="Theme">🌙</button>
+        <button id="settingsBtn" class="icon-btn" title="Settings">⚙️</button>
+      </div>
+    </header>
+
+    <main>
+      <section class="hero card">
+        <div class="timer-side">
+          <div id="sessionChip" class="chip">Focus Session</div>
+          <div id="timer" class="timer">25:00</div>
+          <div class="track"><div id="timerProgress" class="fill"></div></div>
+
+          <div class="presets">
+            <button class="preset active" data-minutes="25">25m</button>
+            <button class="preset" data-minutes="50">50m</button>
+            <button class="preset" data-minutes="90">90m</button>
+            <button class="preset" data-minutes="5">5m</button>
+          </div>
+
+          <div class="timer-buttons">
+            <button id="startBtn" class="primary">Start Focus</button>
+            <button id="pauseBtn" class="secondary">Pause</button>
+            <button id="resetBtn" class="ghost">Reset</button>
+          </div>
+
+          <div class="focus-task">
+            <input id="focusTask" maxlength="80" placeholder="What are you focusing on?">
+            <button id="saveFocusTask" class="small-btn">Save</button>
+          </div>
+          <div id="currentTask" class="current-task">No focus task selected</div>
+        </div>
+
+        <div class="garden-side">
+          <div class="sun"></div>
+          <div class="cloud cloud-1">☁️</div><div class="cloud cloud-2">☁️</div>
+          <div id="heroPlant" class="hero-plant">🌱</div>
+          <div class="soil"></div>
+          <div class="plant-caption"><strong id="plantName">Seedling</strong><span id="plantHint">Complete focus sessions to grow</span></div>
+        </div>
+      </section>
+
+      <section class="stats">
+        <article class="stat card"><span>Today</span><strong id="todayMinutes">0 min</strong><small id="todaySessions">0 sessions</small></article>
+        <article class="stat card"><span>Streak</span><strong id="streak">0 🔥</strong><small>consecutive days</small></article>
+        <article class="stat card"><span>Level</span><strong id="level">1</strong><small id="xpText">0 / 100 XP</small></article>
+        <article class="stat card"><span>Garden</span><strong id="plantCount">0</strong><small>plants grown</small></article>
+      </section>
+
+      <section class="two-col">
+        <article class="panel card">
+          <div class="panel-head">
+            <div><div class="eyebrow">Daily Goal</div><h2>Today's Progress</h2></div>
+            <div id="goalBadge" class="goal-badge">0%</div>
+          </div>
+          <div class="track"><div id="goalProgress" class="fill"></div></div>
+          <div class="goal-copy"><span id="goalText">0 / 120 focus minutes</span><button id="editGoalBtn" class="text-btn">Edit goal</button></div>
+          <div class="subhead">Last 7 days</div>
+          <div id="weeklyChart" class="weekly-chart"></div>
+        </article>
+
+        <article class="panel card">
+          <div class="panel-head">
+            <div><div class="eyebrow">Quest Board</div><h2>Today's Tasks</h2></div>
+            <button id="addTaskBtn" class="small-btn">+ Add</button>
+          </div>
+          <div id="taskList" class="task-list"></div>
+          <div id="taskEmpty" class="empty"><div>🪴</div><strong>No tasks yet</strong><span>Add a small goal for today.</span></div>
+        </article>
+      </section>
+
+      <section class="two-col">
+        <article class="panel card">
+          <div class="panel-head"><div><div class="eyebrow">Your Garden</div><h2>Plants You Grew</h2></div><span id="gardenCountLabel" class="muted">0 plants</span></div>
+          <div id="gardenGrid" class="garden-grid"></div>
+          <div id="gardenEmpty" class="empty"><div>🌱</div><strong>Your garden is waiting</strong><span>Complete your first focus session.</span></div>
+        </article>
+
+        <article class="panel card">
+          <div class="panel-head"><div><div class="eyebrow">Milestones</div><h2>Achievements</h2></div><span id="achievementCount" class="muted">0 unlocked</span></div>
+          <div id="achievementGrid" class="achievement-grid"></div>
+        </article>
+      </section>
+
+      <section class="panel card history-panel">
+        <div class="panel-head"><div><div class="eyebrow">Focus Log</div><h2>Recent Sessions</h2></div><button id="clearHistoryBtn" class="text-btn danger-text">Clear history</button></div>
+        <div id="historyList" class="history-list"></div>
+        <div id="historyEmpty" class="empty"><div>⏳</div><strong>No sessions completed yet</strong><span>Your completed sessions will appear here.</span></div>
+      </section>
+    </main>
+
+    <footer>
+      <span>Focus Garden stores data locally in your browser.</span>
+      <div>
+        <button id="exportBtn" class="text-btn">Export backup</button>
+        <label for="importFile" class="text-btn file-label">Import backup</label>
+        <input id="importFile" type="file" accept=".json,application/json" hidden>
+      </div>
+    </footer>
+  </div>
+
+  <div id="taskModal" class="modal">
+    <div class="modal-card">
+      <div class="modal-head"><h3>Add a task</h3><button class="close" data-close="taskModal">✕</button></div>
+      <label>Task title<input id="newTaskTitle" maxlength="80" placeholder="e.g. Review chapter 4"></label>
+      <label>XP reward<select id="newTaskXp"><option value="10">10 XP - small</option><option value="20" selected>20 XP - normal</option><option value="35">35 XP - challenging</option><option value="50">50 XP - major</option></select></label>
+      <button id="createTaskBtn" class="primary full">Add Task</button>
+    </div>
+  </div>
+
+  <div id="goalModal" class="modal">
+    <div class="modal-card">
+      <div class="modal-head"><h3>Daily focus goal</h3><button class="close" data-close="goalModal">✕</button></div>
+      <label>Goal in minutes<input id="goalInput" type="number" min="10" max="720" step="5" value="120"></label>
+      <button id="saveGoalBtn" class="primary full">Save Goal</button>
+    </div>
+  </div>
+
+  <div id="settingsModal" class="modal">
+    <div class="modal-card">
+      <div class="modal-head"><h3>Settings</h3><button class="close" data-close="settingsModal">✕</button></div>
+      <label>Custom focus duration<input id="customMinutes" type="number" min="1" max="240" value="25"></label>
+      <button id="applyCustomBtn" class="secondary full">Use Custom Duration</button>
+      <button id="installBtn" class="ghost full hidden">Install App</button>
+      <button id="resetAllBtn" class="danger full">Reset All Data</button>
+    </div>
+  </div>
+
+  <div id="completeModal" class="modal">
+    <div class="modal-card celebration">
+      <div id="celebratePlant" class="celebrate-icon">🌿</div>
+      <h3>Focus complete!</h3>
+      <p id="completeText">You completed a focus session.</p>
+      <div class="rewards"><div><span>XP earned</span><strong id="rewardXp">+25</strong></div><div><span>Plant grown</span><strong id="rewardPlant">🌿</strong></div></div>
+      <button id="continueBtn" class="primary full">Continue Growing</button>
+    </div>
+  </div>
+
+  <div id="toast" class="toast"></div>
+  <script src="script.js"></script>
+</body>
+</html>
